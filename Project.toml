@@ -1,0 +1,14 @@
+name = "DebugAssert"
+uuid = "3c168bf6-ab4c-58d5-bdca-986f2a2d56e6"
+version = "0.1.0"
+authors = ["Pavel Novichkov"]
+
+[workspace]
+projects = ["test"]
+
+[deps]
+Preferences = "21216c6a-2e73-6563-6e65-726566657250"
+
+[compat]
+Preferences = "1.5"
+julia = "1.10"
