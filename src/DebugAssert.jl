@@ -6,12 +6,9 @@ export @debug_assert
 
 const ENABLED = @load_preference("enabled", false)
 
-if ENABLED
-    var"@debug_assert" = var"@assert"
-else
-    macro debug_assert(args...)
-        return nothing
-    end
+macro debug_assert(ex, msgs...)
+    ENABLED || return nothing
+    return esc(Expr(:macrocall, GlobalRef(Base, Symbol("@assert")), __source__, ex, msgs...))
 end
 
 end
