@@ -16,21 +16,24 @@ function julia_with_preferences(preferences, args)
     return addenv(`$(Base.julia_cmd()) --startup-file=no $args`, "JULIA_LOAD_PATH" => load_path)
 end
 
-script(name) = joinpath(@__DIR__, name)
+"""
+    test_with_preferences(script, preferences)
 
-"Run `cmd`, showing its output, and return whether it succeeded."
-succeeds(cmd) = success(pipeline(cmd; stdout, stderr))
+Run the test set in `script` with `preferences`, which also name the test set.
+"""
+function test_with_preferences(script, preferences)
+    cmd = julia_with_preferences(preferences, `$(joinpath(@__DIR__, script)) $preferences`)
+    success(pipeline(cmd; stdout, stderr)) || error("$script failed with $preferences")
+end
 
-@testset "DebugAssert" begin
-    @test succeeds(julia_with_preferences("enabled = true", script("enabled.jl")))
-    @test succeeds(julia_with_preferences("enabled = false", script("disabled.jl")))
-    # Unset, even if a preference further down the load path sets it.
-    @test succeeds(julia_with_preferences("__clear__ = [\"enabled\"]", script("disabled.jl")))
+test_with_preferences("enabled.jl", "enabled = true")
+test_with_preferences("disabled.jl", "enabled = false")
+# Unset, even if a preference further down the load path sets it.
+test_with_preferences("disabled.jl", "__clear__ = [\"enabled\"]")
 
-    @testset "invalid preference" begin
-        errors = IOBuffer()
-        cmd = julia_with_preferences("enabled = \"yes\"", `-e "using DebugAssert"`)
-        @test !success(pipeline(cmd; stderr = errors))
-        @test contains(String(take!(errors)), "preference `enabled` must be `true` or `false`, got \"yes\"")
-    end
+@testset "enabled = \"yes\"" begin
+    errors = IOBuffer()
+    cmd = julia_with_preferences("enabled = \"yes\"", `-e "using DebugAssert"`)
+    @test !success(pipeline(cmd; stderr = errors))
+    @test contains(String(take!(errors)), "preference `enabled` must be `true` or `false`, got \"yes\"")
 end

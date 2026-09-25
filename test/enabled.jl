@@ -1,7 +1,7 @@
 using DebugAssert
 using Test
 
-@testset "enabled" begin
+@testset "$(only(ARGS))" begin
     @test @debug_assert(true) === nothing
     @test_throws AssertionError("1 == 2") @debug_assert 1 == 2
     x = -1
