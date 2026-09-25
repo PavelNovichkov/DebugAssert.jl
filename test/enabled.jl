@@ -6,5 +6,6 @@ using Test
     @test_throws AssertionError("1 == 2") @debug_assert 1 == 2
     x = -1
     @test_throws AssertionError("x = -1 is not positive") @debug_assert x > 0 "x = $x is not positive"
-    @test_throws MethodError macroexpand(@__MODULE__, :(@debug_assert))
+    # Like `@assert`, a call without a condition fails to expand.
+    @test_throws MethodError @macroexpand @debug_assert
 end
