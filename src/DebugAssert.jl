@@ -1,6 +1,6 @@
 module DebugAssert
 
-using Preferences
+using Preferences: @load_preference
 
 export @debug_assert
 
